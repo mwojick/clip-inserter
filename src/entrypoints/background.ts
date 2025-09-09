@@ -121,30 +121,31 @@ export default defineBackground(() => {
 	});
 
 	// clean up tab when navigating away or refreshing
-	browser.webNavigation.onBeforeNavigate.addListener(async ({ parentFrameId, tabId }) => {
+	browser.webNavigation.onBeforeNavigate.addListener(async (details) => {
+		const { parentFrameId, tabId, url } = details;
+
 		// -1 is the top-level frame. Ignore other frames.
-		if (parentFrameId !== -1) {
+		// Firefox: onBeforeNavigate is called with about:blank when the last tab is detached from the window, so we need to ignore that.
+		if (parentFrameId !== -1 || url === 'about:blank') {
 			return;
 		}
+
 		const allowedTabId = await getAllowedTabId();
 		if (allowedTabId === tabId) {
-			try {
-				await Promise.all([...tabCleanups(allowedTabId), disableClipboardReader()]);
-			} catch (error) {
-				console.warn(error);
-			}
+			await disableClipboardReader().catch((e) => console.warn(e));
 			await setAllowedTabId(null).catch((e) => console.error(e));
+			try {
+				await Promise.all([...tabCleanups(allowedTabId)]);
+			} catch (error) {
+				console.error(error);
+			}
 		}
 	});
 
 	browser.tabs.onRemoved.addListener(async (tabId) => {
 		const allowedTabId = await getAllowedTabId();
 		if (allowedTabId === tabId) {
-			try {
-				await disableClipboardReader();
-			} catch (error) {
-				console.warn(error);
-			}
+			await disableClipboardReader().catch((e) => console.warn(e));
 			await setAllowedTabId(null).catch((e) => console.error(e));
 		}
 	});
