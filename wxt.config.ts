@@ -29,7 +29,7 @@ export default defineConfig({
 		return {
 			name: 'Clip Inserter',
 			description: 'Takes text copied to the clipboard and inserts it into the page',
-			version: '1.1.2',
+			version: '1.1.3',
 			action: { default_popup: '/popup.html' },
 			icons: {
 				'16': '/icon/16.png',
@@ -46,7 +46,8 @@ export default defineConfig({
 			browser_specific_settings: {
 				gecko: {
 					id: 'clip-inserter@example.com'
-				}
+				},
+				gecko_android: {}
 			}
 		};
 	}
