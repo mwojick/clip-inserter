@@ -14,6 +14,7 @@
 		pollingRate: INIT_RATE,
 		element: '',
 		selector: '',
+		clearOnActivate: true,
 		clearOnInsert: false,
 		changingReaderOpts: false,
 		changingEls: false
@@ -31,8 +32,8 @@
 		async function setInitialData() {
 			const [ct, atid, opts] = await Promise.all([
 				getCurrentTab(),
-				browser.storage.local.get('allowedTabId'),
-				browser.storage.local.get('options')
+				browser.storage.local.get('allowedTabId') as Promise<{ allowedTabId: number | null }>,
+				browser.storage.local.get('options') as Promise<{ options: Options }>
 			]);
 			const tabId = ct?.id || null;
 			currentUrl = ct?.url || '';
@@ -58,6 +59,18 @@
 			options.allowedURL = '';
 			allowedTabId = null;
 		}
+		browser.storage.local.set({ options: { ...options } });
+	}
+
+	function onToggleClearOnActivate(e: Event) {
+		const target = e.target as HTMLInputElement;
+		const checked = target.checked;
+		options = {
+			...options,
+			clearOnActivate: checked,
+			changingReaderOpts: false,
+			changingEls: false
+		};
 		browser.storage.local.set({ options: { ...options } });
 	}
 
@@ -127,6 +140,18 @@
 		{:else}
 			<div class="label-text text-base">Disabled on this site</div>
 		{/if}
+
+		<label class="label ml-1 mt-2 cursor-pointer justify-start">
+			<span class="label-text w-52 text-left text-base"
+				>Clear on activate {options.clearOnActivate ? 'enabled' : 'disabled'}</span
+			>
+			<input
+				type="checkbox"
+				class="toggle toggle-primary ml-4"
+				onchange={onToggleClearOnActivate}
+				checked={options.clearOnActivate}
+			/>
+		</label>
 
 		<label class="label ml-1 mt-2 cursor-pointer justify-start">
 			<span class="label-text w-52 text-left text-base"

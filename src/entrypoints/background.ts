@@ -82,7 +82,7 @@ export default defineBackground(() => {
 	}
 
 	async function enableClipboardReader(tabId: number, allowedTabId: number | null) {
-		const { pollingRate, element, selector, clearOnInsert } = await getOptions();
+		const { pollingRate, element, selector, clearOnActivate, clearOnInsert } = await getOptions();
 
 		// clean up old tab when enabling on a new tab
 		if (allowedTabId) {
@@ -101,7 +101,7 @@ export default defineBackground(() => {
 				func: setupContentMessage,
 				args: [TARGET, TYPE, element || INIT_ELEMENT, selector || INIT_SELECTOR]
 			});
-			await setupClipboardReader({ pollingRate, clearOnInsert });
+			await setupClipboardReader({ pollingRate, clearPrevText: clearOnActivate, clearOnInsert });
 			await Promise.all(badgeEnablers(tabId));
 		} catch (error) {
 			console.error(error);
@@ -152,9 +152,9 @@ export default defineBackground(() => {
 
 	// watch for changes to the user's options
 	browser.storage.onChanged.addListener(async (changes, area) => {
-		const newOpts: Options = changes.options?.newValue;
+		const newOpts: Options = changes.options?.newValue as Options;
 		if (area === 'local' && newOpts) {
-			const oldOpts: Options = changes.options?.oldValue || {};
+			const oldOpts: Options = (changes.options?.oldValue as Options) || {};
 			const {
 				allowedURL,
 				popupTabId,
