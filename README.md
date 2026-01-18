@@ -19,12 +19,14 @@
 - Remembers the last site you enabled it on so that it switches on automatically when navigating back to the site.
   - To prevent it activating on its own in the background, the tab needs to be active when loading the page (i.e. it won't auto-enable on a tab that loads in the background).
 - Disabled automatically when navigating away or closing the tab/window.
-- Clears the clipboard on activation so that you don't inadvertently paste something that was on the clipboard beforehand.
+- Clears the clipboard on activation by default so that you don't inadvertently paste something that was on the clipboard beforehand.
 
-  - Note: Chrome has a limitation where the clipboard can't be completely cleared when the document isn't focused, so instead a single space is copied to the clipboard. In practice though this doesn't effect functionality since it's still considered empty when checking for changes to the clipboard.
+  - Chrome has a limitation where the clipboard can't be completely cleared when the document isn't focused, so instead a single space is copied to the clipboard. In practice though this doesn't effect functionality since it's still considered empty when checking for changes to the clipboard.
+  - Firefox for Android doesn't seem to support this.
 
 - Can configure the following in the popup:
   - Enable/disable on the current site/tab (some pages are restricted like the new tab page).
+  - Clear the clipboard on activation.
   - Clear the clipboard on page insert.
   - The polling rate at which it checks the clipboard for new text.
   - The HTML element that wraps the text when inserting into the page.
